@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+*.egg-info/
+
+# Model artifacts (large - see README for download link instead)
+saved_bert_model/checkpoints/
+saved_bert_model/*.bin
+saved_bert_model/*.safetensors
+saved_bert_model/pytorch_model.bin
+
+# Large datasets (keep only a small sample committed)
+dataset/*.csv
+!dataset/sample_demo.csv
+
+# OS/editor
+.DS_Store
+.idea/
+.vscode/
+
+# Notebook checkpoints
+.ipynb_checkpoints/
