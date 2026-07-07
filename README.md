@@ -19,10 +19,9 @@ sentence and predict it live.
 
 ## Demo
 
-| Home Screen | Prediction Result |
+| Positive Prediction | Negative Prediction |
 |---|---|
-| `screenshots/gui_home.png` | `screenshots/results.png` |
-
+| ![Positive prediction in the GUI](screenshots/gui_prediction_positive.png) | ![Negative prediction in the GUI](screenshots/gui_prediction_negative.png) |
 
 ---
 
@@ -52,8 +51,8 @@ assignment_03_bert_twitter_sentiment/
 ├── dataset/
 │   └── sample_demo.csv         # Small demo dataset (generated, not for final submission)
 ├── saved_bert_model/           # Created after training: config.json, weights, tokenizer, label_map.json
-├── results/                    # Created after training: metrics.json + all result graphs
-├── screenshots/                # GUI screenshots for submission/report
+├── results/                    # metrics.json + all result graphs
+├── screenshots/                # GUI screenshots
 └── docs/
     └── report_template.md      # Short report template (Paul's critical thinking standards)
 ```
@@ -68,11 +67,6 @@ options:
 
 - **[Sentiment140](https://www.kaggle.com/datasets/kazanova/sentiment140)**: 1.6M tweets, binary positive/negative labels.
 - **[Twitter and Reddit Sentiment Analysis Dataset](https://www.kaggle.com/datasets/cosmos98/twitter-and-reddit-sentimental-analysis-dataset)**: positive/negative/neutral labels.
-
-> **Action required:** download one of these (or another Twitter sentiment
-> CSV you prefer), place it at `dataset/twitter_sentiment.csv`, and record
-> the exact source/link here before submission, the assignment requires
-> the dataset source to be documented.
 
 **Column expectations:** `text` (or `tweet`) plus `sentiment` (or `label`).
 `train_bert.py` accepts custom column names via `--text_col` / `--label_col`
@@ -123,7 +117,6 @@ python train_bert.py \
     --batch_size 16 \
     --output_dir saved_bert_model \
     --results_dir results
-
 ```
 
 This will:
@@ -133,9 +126,19 @@ This will:
 4. Evaluate with accuracy, precision, recall, F1, confusion matrix
 5. Save all result graphs to `results/`
 6. Save the trained model, tokenizer, and label map to `saved_bert_model/`
-   screenshots/Training-vs-Validation-Loss.png
 
-### 2. Launch the GUI
+### 2. Get the trained model
+
+The trained model folder (`saved_bert_model/`) is too large for a normal git
+push, so it is not committed to this repo directly. Download it from:
+
+**`<paste your Hugging Face model repo link or GitHub Release asset link here>`**
+
+Unzip it into the project root so you end up with a `saved_bert_model/`
+folder containing `config.json`, the model weights, tokenizer files, and
+`label_map.json`.
+
+### 3. Launch the GUI
 
 ```bash
 python app.py
@@ -151,31 +154,40 @@ Then, inside the app:
 
 ## Results
 
+Trained for 3 epochs on `bert-base-uncased`, batch size 16, 80/20 stratified split.
 
 | Metric | Score |
 |---|---|
-| Accuracy | `0.94 ` |
-| Precision (weighted) | `0.94` |
-| Recall (weighted) | `0.94` |
-| F1-score (weighted) | `0.94` |
+| Accuracy | `0.9453` |
+| Precision (weighted) | `0.9455` |
+| Recall (weighted) | `0.9453` |
+| F1-score (weighted) | `0.9454` |
 
+![Training results table](results/training_results_table.png)
 
-- `class_distribution.png`
-- `loss_curve.png`
-- `accuracy_curve.png`
-- `confusion_matrix.png`
-- `screenshots/prediction_confidence.png`
+### Training vs Validation Loss
+
+![Training vs validation loss curve](results/loss_curve.png)
+
+Training loss drops steadily across all three epochs, while validation loss
+bottoms out at epoch 2 and ticks back up at epoch 3 — a sign of the model
+starting to overfit slightly by the final epoch, even though accuracy and F1
+kept improving.
+
+### Prediction Confidence on Sample Test Tweets
+
+![Prediction confidence on sample test tweets](results/prediction_confidence_sample.png)
+
+Most sample predictions land above 95% confidence; the one lower-confidence
+case (tweet 2, ~77%) is a longer, more ambiguous sentence, which lines up
+with where BERT-based classifiers typically struggle most.
 
 ---
 
 ## Screenshots
 
-Add these to `screenshots/` and reference them here for submission:
-
-- `gui_home.png`: app on launch
-- `dataset_loaded.png`: after clicking Load Dataset
-- `model_loaded.png`: after clicking Load Model
-- `prediction_result.png`: after clicking a tweet / manual predict
+- `gui_prediction_positive.png`: GUI with a Positive prediction shown
+- `gui_prediction_negative.png`: GUI with a Negative prediction shown
 
 ---
 
@@ -184,7 +196,7 @@ Add these to `screenshots/` and reference them here for submission:
 | Item | Value |
 |---|---|
 | Base model | `bert-base-uncased` |
-| Task | Sequence classification (2 or 3 classes) |
+| Task | Sequence classification (3 classes: -1 negative, 0 neutral, 1 positive) |
 | Max sequence length | 128 tokens |
 | Optimizer | AdamW (via Hugging Face Trainer defaults) |
 | Train/test split | 80% / 20%, stratified |
@@ -197,9 +209,9 @@ Add these to `screenshots/` and reference them here for submission:
 | Standard | Applied |
 |---|---|
 | **Clarity** | Dataset columns, label classes, and the full GUI workflow are documented above and in `docs/report_template.md`. |
-| **Accuracy** | `results/metrics.json` records the actual evaluation numbers, good or bad, with no cherry-picking. |
+| **Accuracy** | `results/metrics.json` and the results above reflect the actual evaluation run, including the mild overfitting visible in the loss curve. |
 | **Precision** | Exact model checkpoint, split ratio, epoch count, and batch size are logged in `results/metrics.json` and this README. |
-| **Relevance** | All five required graphs directly support interpreting model performance (see Results). |
+| **Relevance** | Every graph shown directly supports interpreting model performance (see Results). |
 | **Depth** | See `docs/report_template.md` for analysis of why the model performs well/poorly on certain tweet types (sarcasm, slang, short tweets). |
 | **Logic** | Training, saving, GUI loading, and prediction form one verified pipeline via the shared `sentiment_model.py` module. |
 | **Fairness** | Class imbalance, slang/abbreviations, and dataset bias are discussed in `docs/report_template.md`. |
@@ -218,6 +230,7 @@ Add these to `screenshots/` and reference them here for submission:
 - Support batch prediction on an entire uploaded CSV with exported results.
 - Add dark mode and a settings panel for max sequence length / model choice.
 - Experiment with `distilbert-base-uncased` for a lighter, faster model.
+- Address the mild overfitting seen at epoch 3 with early stopping tuned to fewer epochs, or with dropout/weight decay adjustments.
 
 ---
 
