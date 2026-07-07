@@ -21,9 +21,8 @@ sentence and predict it live.
 
 | Home Screen | Prediction Result |
 |---|---|
-| `screenshots/gui_home.png` | `screenshots/prediction_result.png` |
+| `screenshots/gui_home.png` | `screenshots/results.png` |
 
-*(Add your own screenshots here after running the app, see [Screenshots](#screenshots) below.)*
 
 ---
 
@@ -124,6 +123,7 @@ python train_bert.py \
     --batch_size 16 \
     --output_dir saved_bert_model \
     --results_dir results
+
 ```
 
 This will:
@@ -133,6 +133,7 @@ This will:
 4. Evaluate with accuracy, precision, recall, F1, confusion matrix
 5. Save all result graphs to `results/`
 6. Save the trained model, tokenizer, and label map to `saved_bert_model/`
+   screenshots/Training-vs-Validation-Loss.png
 
 ### 2. Launch the GUI
 
@@ -150,22 +151,20 @@ Then, inside the app:
 
 ## Results
 
-*(Fill this in after training on your chosen dataset, do not edit these numbers without re-running training; report actual results, including if they are weaker than expected.)*
 
 | Metric | Score |
 |---|---|
-| Accuracy | `TODO` |
-| Precision (weighted) | `TODO` |
-| Recall (weighted) | `TODO` |
-| F1-score (weighted) | `TODO` |
+| Accuracy | `0.94 ` |
+| Precision (weighted) | `0.94` |
+| Recall (weighted) | `0.94` |
+| F1-score (weighted) | `0.94` |
 
-Generated graphs (see `results/` after training):
 
 - `class_distribution.png`
 - `loss_curve.png`
 - `accuracy_curve.png`
 - `confusion_matrix.png`
-- `prediction_confidence_sample.png`
+- `screenshots/prediction_confidence.png`
 
 ---
 
@@ -228,4 +227,4 @@ Released under the [MIT License](LICENSE).
 
 ## Author
 
-`<Your Name>`, Natural Language Processing Lab, Shifa Tameer-e-Millat University.
+`Muhaddisa`, Natural Language Processing Lab, Shifa Tameer-e-Millat University.
